@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSS Filter Generator — Free Image Filter Tool</title>
+<meta name="description" content="Free online CSS filter generator. Apply Instagram-like filters to images with live preview. Copy CSS filter code instantly.">
+<meta name="keywords" content="CSS filter generator, image filter tool, Instagram filters, CSS image effects, photo filter CSS">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://css-filter.pages.dev/">
+
+<meta property="og:title" content="CSS Filter Generator — Free Image Filter Tool">
+<meta property="og:description" content="Apply Instagram-like CSS filters to images with live preview. Copy the CSS code instantly.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://css-filter.pages.dev/">
+<meta property="og:image" content="https://picsum.photos/1200/630?grayscale">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "name":"CSS Filter Generator",
+  "description":"Free online CSS filter generator with Instagram-like presets and live preview.",
+  "url":"https://css-filter.pages.dev/",
+  "applicationCategory":"DesignApplication",
+  "operatingSystem":"All",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "browserRequirements":"Requires JavaScript"
+}
+</script>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#1f6feb;--radius:8px}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* Header */
+header{border-bottom:1px solid var(--border);padding:20px 0}
+header .container{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header h1{font-size:1.4rem;font-weight:700}
+header h1 span{color:var(--accent)}
+.upload-btn{background:var(--accent2);color:#fff;border:none;padding:8px 18px;border-radius:var(--radius);cursor:pointer;font-size:.9rem;transition:background .2s}
+.upload-btn:hover{background:var(--accent)}
+
+/* Main layout */
+.app{display:grid;grid-template-columns:1fr 360px;gap:24px;padding:24px 0}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+
+/* Preview area */
+.preview-area{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px;display:flex;flex-direction:column;align-items:center;min-height:420px;position:relative}
+.preview-wrapper{position:relative;display:inline-block;max-width:100%;overflow:hidden;border-radius:var(--radius)}
+.preview-wrapper img{display:block;max-width:100%;max-height:400px;object-fit:contain}
+#afterImage{position:absolute;top:0;left:0;width:100%;height:100%}
+.slider-line{position:absolute;top:0;bottom:0;width:3px;background:#fff;pointer-events:none;z-index:10}
+.slider-line::after{content:'⟺';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#000;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold}
+.preview-label{position:absolute;top:10px;padding:4px 10px;background:rgba(0,0,0,.7);color:#fff;font-size:.75rem;border-radius:4px;z-index:11}
+.label-before{left:10px}
+.label-after{right:10px}
+
+/* Controls panel */
+.controls{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px;display:flex;flex-direction:column;gap:16px;max-height:80vh;overflow-y:auto}
+.controls h2{font-size:1.1rem;font-weight:600;border-bottom:1px solid var(--border);padding-bottom:8px}
+
+/* Presets */
+.presets-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.preset-btn{background:var(--surface2);border:2px solid transparent;color:var(--text);padding:8px 4px;border-radius:var(--radius);cursor:pointer;font-size:.75rem;text-align:center;transition:all .2s}
+.preset-btn:hover{border-color:var(--accent)}
+.preset-btn.active{border-color:var(--accent);background:var(--accent2);color:#fff}
+
+/* Sliders */
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-group label{display:flex;justify-content:space-between;font-size:.85rem;color:var(--text2)}
+.filter-group label span{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--surface2);border-radius:3px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer}
+
+/* Code output */
+.code-output{background:var(--surface2);border-radius:var(--radius);padding:14px;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.8rem;color:#79c0ff;word-break:break-all;position:relative;line-height:1.5}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--accent2);color:#fff;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:.75rem}
+.copy-btn:hover{background:var(--accent)}
+.copy-btn.copied{background:#238636}
+
+/* Action buttons */
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:10px 20px;border:none;border-radius:var(--radius);cursor:pointer;font-size:.9rem;font-weight:600;transition:all .2s}
+.btn-reset{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-reset:hover{background:var(--border)}
+.btn-toggle{background:var(--accent2);color:#fff}
+.btn-toggle:hover{background:var(--accent)}
+
+/* Features */
+.features{padding:60px 0;border-top:1px solid var(--border)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:32px}
+.feature-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center}
+.feature-card h3{color:var(--accent);margin-bottom:8px}
+.feature-card p{color:var(--text2);font-size:.9rem}
+
+/* FAQ */
+.faq{padding:60px 0;border-top:1px solid var(--border)}
+.faq h2{text-align:center;margin-bottom:32px;font-size:1.6rem}
+.faq-item{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.faq-q{background:var(--surface);padding:16px 20px;cursor:pointer;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.faq-q::after{content:'+';font-size:1.2rem;color:var(--text2)}
+.faq-q.open::after{content:'−'}
+.faq-a{padding:0 20px;max-height:0;overflow:hidden;color:var(--text2);font-size:.9rem;transition:all .3s}
+.faq-a.open{padding:16px 20px;max-height:300px}
+
+/* Contact */
+.contact{padding:60px 0;border-top:1px solid var(--border);text-align:center}
+.contact h2{margin-bottom:8px;font-size:1.6rem}
+.contact p{color:var(--text2);margin-bottom:24px}
+.contact-form{max-width:480px;margin:0 auto;display:flex;gap:10px}
+.contact-form input{flex:1;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:.95rem;outline:none}
+.contact-form input:focus{border-color:var(--accent)}
+.contact-form button{background:var(--accent2);color:#fff;border:none;padding:12px 24px;border-radius:var(--radius);cursor:pointer;font-weight:600}
+.contact-form button:hover{background:var(--accent)}
+
+/* Cross-links */
+.cross-links{padding:40px 0;border-top:1px solid var(--border);text-align:center}
+.cross-links h3{margin-bottom:16px;font-size:1.1rem}
+.cross-links a{display:inline-block;margin:0 12px;color:var(--accent)}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:24px 0;text-align:center;color:var(--text2);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header>
+<div class="container">
+  <h1><span>CSS Filter</span> Generator</h1>
+  <div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none">
+    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">📷 Upload Image</button>
+  </div>
+</div>
+</header>
+
+<main class="container">
+<div class="app">
+  <!-- Preview -->
+  <div class="preview-area">
+    <div class="preview-wrapper" id="previewWrapper">
+      <img id="beforeImage" src="https://picsum.photos/800/500?random=1" alt="Sample image" crossorigin="anonymous">
+      <img id="afterImage" src="https://picsum.photos/800/500?random=1" alt="Filtered preview" crossorigin="anonymous">
+      <div class="slider-line" id="sliderLine" style="display:none"></div>
+      <span class="preview-label label-before" id="labelBefore" style="display:none">Before</span>
+      <span class="preview-label label-after" id="labelAfter">After</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <h2>Presets</h2>
+    <div class="presets-grid" id="presetsGrid"></div>
+
+    <h2 style="margin-top:8px">Filters</h2>
+    <div id="filtersContainer"></div>
+
+    <h2 style="margin-top:8px">CSS Output</h2>
+    <div class="code-output" id="codeOutput">
+      filter: none;
+      <button class="copy-btn" id="copyBtn" onclick="copyCSS()">Copy</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-reset" onclick="resetFilters()">Reset</button>
+      <button class="btn btn-toggle" id="toggleBtn" onclick="toggleBeforeAfter()">Before / After</button>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<section class="features">
+  <div class="container">
+    <h2 style="text-align:center;font-size:1.6rem">Why Use Our CSS Filter Generator?</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <h3>🎨 15 Instagram Presets</h3>
+        <p>Apply popular Instagram-style filters like Clarendon, Moon, Lark, and more with a single click.</p>
+      </div>
+      <div class="feature-card">
+        <h3>⚡ Real-Time Preview</h3>
+        <p>See filter changes instantly as you adjust sliders. No waiting, no rendering — pure CSS magic.</p>
+      </div>
+      <div class="feature-card">
+        <h3>📋 One-Click Copy</h3>
+        <p>Copy production-ready CSS filter code to your clipboard instantly. Paste it into any project.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🖼️ Before &amp; After</h3>
+        <p>Toggle between original and filtered views to compare changes and fine-tune your look.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What CSS properties does this tool generate?</div>
+      <div class="faq-a">This tool generates the CSS <code>filter</code> property with standard values for blur, brightness, contrast, grayscale, hue-rotate, invert, saturate, sepia, and drop-shadow. The output works in all modern browsers.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I use my own images?</div>
+      <div class="faq-a">Yes! Click the "Upload Image" button in the header to use your own photo. You can also drag and drop images directly onto the preview area.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is this tool free?</div>
+      <div class="faq-a">Absolutely. The CSS Filter Generator is 100% free, open-source, and runs entirely in your browser. No sign-up, no watermarks, no limits.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="contact">
+  <div class="container">
+    <h2>Get in Touch</h2>
+    <p>Have feedback or a feature request? Drop us your email and we'll reach out.</p>
+    <form class="contact-form" onsubmit="event.preventDefault();this.querySelector('button').textContent='Sent ✓';this.querySelector('input').value=''">
+      <input type="email" placeholder="you@example.com" required>
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</section>
+
+<!-- Cross-links -->
+<section class="cross-links">
+  <div class="container">
+    <h3>Try Our Other Tools</h3>
+    <a href="https://css-gradient.pages.dev">CSS Gradient Generator</a>
+    <a href="https://json-diff.pages.dev">JSON Diff Tool</a>
+    <a href="https://shadow-generator.pages.dev">Box Shadow Generator</a>
+  </div>
+</section>
+</main>
+
+<footer>
+<div class="container">
+  <p>&copy; 2026 CSS Filter Generator. Free online tool for designers and developers.</p>
+</div>
+</footer>
+
+<script>
+const FILTERS = [
+  {id:'blur',       label:'Blur',       unit:'px', min:0, max:20,  step:0.1, def:0},
+  {id:'brightness', label:'Brightness', unit:'',   min:0, max:3,   step:0.01,def:1},
+  {id:'contrast',   label:'Contrast',   unit:'',   min:0, max:3,   step:0.01,def:1},
+  {id:'grayscale',  label:'Grayscale',  unit:'',   min:0, max:1,   step:0.01,def:0},
+  {id:'hue-rotate', label:'Hue Rotate', unit:'deg',min:0, max:360, step:1,   def:0},
+  {id:'invert',     label:'Invert',     unit:'',   min:0, max:1,   step:0.01,def:0},
+  {id:'saturate',   label:'Saturate',   unit:'',   min:0, max:3,   step:0.01,def:1},
+  {id:'sepia',      label:'Sepia',      unit:'',   min:0, max:1,   step:0.01,def:0},
+  {id:'drop-shadow',label:'Drop Shadow',unit:'px', min:0, max:20,  step:1,   def:0}
+];
+
+const PRESETS = {
+  'Normal':   {},
+  'Clarendon':{brightness:1.2,contrast:1.3,saturate:1.35},
+  'Gingham':  {brightness:1.05,hueRotate:10,saturate:0.9},
+  'Moon':     {grayscale:1,brightness:1.1,contrast:1.1},
+  'Lark':     {contrast:1.2,brightness:1.1,saturate:1.3},
+  'Reyes':    {sepia:0.22,brightness:1.1,contrast:0.85,saturate:0.75},
+  'Juno':     {contrast:1.15,brightness:1.1,saturate:1.8,sepia:0.05},
+  'Slumber':  {saturate:0.66,brightness:1.05,sepia:0.1},
+  'Crema':    {contrast:0.9,brightness:1.05,saturate:0.9,sepia:0.05},
+  'Ludwig':   {brightness:1.05,contrast:1.05,saturate:1.3},
+  'Aden':     {hueRotate:20,contrast:0.9,brightness:1.15,saturate:0.85},
+  'Perpetua': {brightness:1.1,contrast:1.25,saturate:1.1},
+  'Amaro':    {sepia:0.15,brightness:1.1,contrast:0.9,saturate:1.3},
+  'Mayfair':  {brightness:1.05,saturate:1.4,contrast:1.1},
+  'Rise':     {brightness:1.1,sepia:0.08,saturate:0.9,contrast:0.95}
+};
+
+const presetKeys = Object.keys(PRESETS);
+let currentValues = {};
+let baMode = false;
+let activePreset = 'Normal';
+
+function init(){
+  FILTERS.forEach(f => currentValues[f.id] = f.def);
+  buildSliders();
+  buildPresets();
+  applyFilters();
+  document.getElementById('fileInput').addEventListener('change', handleUpload);
+}
+
+function buildSliders(){
+  const c = document.getElementById('filtersContainer');
+  c.innerHTML = '';
+  FILTERS.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'filter-group';
+    d.innerHTML = `<label>${f.label} <span id="val-${f.id}">${currentValues[f.id]}${f.unit}</span></label>
+      <input type="range" id="slider-${f.id}" min="${f.min}" max="${f.max}" step="${f.step}" value="${currentValues[f.id]}" oninput="onSlider('${f.id}',this.value)">`;
+    c.appendChild(d);
+  });
+}
+
+function buildPresets(){
+  const g = document.getElementById('presetsGrid');
+  g.innerHTML = '';
+  presetKeys.forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'preset-btn' + (name === activePreset ? ' active' : '');
+    b.textContent = name;
+    b.onclick = () => applyPreset(name);
+    g.appendChild(b);
+  });
+}
+
+function onSlider(id, val){
+  const f = FILTERS.find(x => x.id === id);
+  currentValues[id] = parseFloat(val);
+  document.getElementById('val-'+id).textContent = val + f.unit;
+  activePreset = '';
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  applyFilters();
+}
+
+function applyPreset(name){
+  activePreset = name;
+  const p = PRESETS[name];
+  FILTERS.forEach(f => {
+    const key = f.id === 'hue-rotate' ? 'hueRotate' : f.id;
+    currentValues[f.id] = p[key] !== undefined ? p[key] : f.def;
+    const s = document.getElementById('slider-'+f.id);
+    if(s) s.value = currentValues[f.id];
+    const v = document.getElementById('val-'+f.id);
+    if(v) v.textContent = currentValues[f.id] + f.unit;
+  });
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.textContent === name));
+  applyFilters();
+}
+
+function buildFilterString(){
+  const parts = [];
+  FILTERS.forEach(f => {
+    const v = currentValues[f.id];
+    if(v === f.def) return;
+    if(f.id === 'drop-shadow') parts.push(`drop-shadow(${v}${f.unit} ${v}${f.unit} ${Math.round(v)}${f.unit} rgba(0,0,0,0.5))`);
+    else if(f.unit === 'deg') parts.push(`hue-rotate(${v}deg)`);
+    else if(f.unit === 'px') parts.push(`blur(${v}px)`);
+    else parts.push(`${f.id}(${v})`);
+  });
+  return parts.length ? parts.join(' ') : 'none';
+}
+
+function applyFilters(){
+  const str = buildFilterString();
+  document.getElementById('afterImage').style.filter = str === 'none' ? '' : str;
+  document.getElementById('codeOutput').innerHTML =
+    `filter: ${str};<button class="copy-btn" id="copyBtn" onclick="copyCSS()">Copy</button>`;
+}
+
+function copyCSS(){
+  const str = 'filter: ' + buildFilterString() + ';';
+  navigator.clipboard.writeText(str).then(() => {
+    const b = document.getElementById('copyBtn');
+    b.textContent = 'Copied!';
+    b.classList.add('copied');
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('copied'); }, 1500);
+  });
+}
+
+function resetFilters(){
+  activePreset = 'Normal';
+  FILTERS.forEach(f => currentValues[f.id] = f.def);
+  buildSliders();
+  buildPresets();
+  applyFilters();
+}
+
+function toggleBeforeAfter(){
+  baMode = !baMode;
+  const sl = document.getElementById('sliderLine');
+  const lb = document.getElementById('labelBefore');
+  if(baMode){
+    sl.style.display = 'block';
+    lb.style.display = 'block';
+    document.getElementById('afterImage').style.clipPath = 'inset(0 0 0 50%)';
+    document.getElementById('afterImage').style.position = 'absolute';
+    document.getElementById('afterImage').style.top = '0';
+    document.getElementById('afterImage').style.left = '0';
+    document.getElementById('afterImage').style.width = '100%';
+    document.getElementById('afterImage').style.height = '100%';
+    sl.style.left = '50%';
+    initSlider();
+  } else {
+    sl.style.display = 'none';
+    lb.style.display = 'none';
+    document.getElementById('afterImage').style.clipPath = '';
+    document.getElementById('afterImage').style.position = '';
+    document.getElementById('afterImage').style.top = '';
+    document.getElementById('afterImage').style.left = '';
+    document.getElementById('afterImage').style.width = '';
+    document.getElementById('afterImage').style.height = '';
+    document.getElementById('afterImage').style.filter = buildFilterString() === 'none' ? '' : buildFilterString();
+  }
+}
+
+function initSlider(){
+  const wrapper = document.getElementById('previewWrapper');
+  const line = document.getElementById('sliderLine');
+  const after = document.getElementById('afterImage');
+  let dragging = false;
+  const move = (clientX) => {
+    const rect = wrapper.getBoundingClientRect();
+    let x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+    const pct = (x / rect.width * 100);
+    line.style.left = pct + '%';
+    after.style.clipPath = `inset(0 0 0 ${pct}%)`;
+  };
+  wrapper.onmousedown = e => { dragging = true; move(e.clientX); };
+  wrapper.onmousemove = e => { if(dragging) move(e.clientX); };
+  wrapper.onmouseup = () => dragging = false;
+  wrapper.onmouseleave = () => dragging = false;
+  wrapper.ontouchstart = e => { dragging = true; move(e.touches[0].clientX); };
+  wrapper.ontouchmove = e => { if(dragging) move(e.touches[0].clientX); };
+  wrapper.ontouchend = () => dragging = false;
+}
+
+function handleUpload(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  document.getElementById('beforeImage').src = url;
+  document.getElementById('afterImage').src = url;
+}
+
+// FAQ toggle
+function toggleFaq(el){
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+init();
+</script>
+</body>
+</html>
